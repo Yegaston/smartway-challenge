@@ -25,6 +25,7 @@ A web app to list and manage medical appointment slots ("turnos") with filters. 
 challenge-smartway/
 ├── backend/     NestJS + TypeORM (SQLite default, Postgres via DATABASE_URL)
 ├── frontend/    Next.js (App Router) + TypeScript + Tailwind + TanStack Query
+├── e2e/         Playwright end-to-end tests (full stack)
 └── README.md    How to run both, env vars, design decisions
 ```
 
@@ -86,7 +87,20 @@ Validation with `class-validator` DTOs; errors returned as structured HTTP error
 ## Testing
 
 - **Backend (required):** Jest unit tests against in-memory SQLite for the core rules — booking capacity (5th ok, 6th rejected), booking past/cancelled slots rejected, reservation cancel returns slot to pending only when last active one, slot cancel cascades, daily job transitions (pending→missing, reserved→done, future slots untouched).
-- **Frontend:** light/optional; correctness is carried by the backend tests within challenge scope.
+- **Frontend E2E (Playwright, required):** End-to-end tests that drive a real browser against a running backend + frontend to confirm the app works as a whole, and to give confidence to refactor after the first version.
+  - Tool: `@playwright/test`. Tests live in `e2e/` at the repo root (full-stack).
+  - Setup: Playwright `webServer` boots the backend (in-memory SQLite + seed) and the frontend. `globalSetup` truncates DB tables and re-seeds professionals + a small slot range so every run starts from a known state.
+  - Critical user flows covered:
+    1. `/turnos` loads with filter bar and default date range = today.
+    2. Filters update URL search params and the list (status, professional, patient search, date range).
+    3. Book a reservation via the modal → slot becomes `reserved`, `X/5` increments, reservation appears in expanded list.
+    4. Capacity: 5th reservation succeeds, 6th rejected with visible error.
+    5. Cancel a single reservation; cancelling the last active one returns the slot to `pending`.
+    6. Cancel a whole slot → `cancelled`, all its reservations cancelled, cancel action disabled afterwards.
+    7. `/configuracion` persists changes to `autoUpdateHour` / working hours.
+    8. Status badges render in Spanish: pendiente / reservado / realizado / perdido / cancelado.
+  - Tests use unique patient names per test (e.g. `e2e-<uuid>`) so they're order-independent.
+  - No component/unit tests required for the frontend; correctness is carried by backend unit tests + e2e.
 
 ## Out of scope
 
