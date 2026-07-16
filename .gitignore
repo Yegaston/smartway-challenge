@@ -1,2 +1,16 @@
 .claude/
 .entire/
+node_modules/
+.next/
+dist/
+build/
+*.log
+*.sqlite
+data.sqlite
+test-results/
+playwright-report/
+.playwright/
+coverage/
+.DS_Store
+.env
+.env.local
