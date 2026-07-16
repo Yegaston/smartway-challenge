@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.local
+data.sqlite
+data.sqlite-shm
+data.sqlite-wal
+tsconfig.build.tsbuildinfo
+.DS_Store

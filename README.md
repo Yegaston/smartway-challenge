@@ -6,6 +6,7 @@ A small full-stack app to list and manage medical appointment slots ("turnos") w
 
 ```
 challenge-smartway/
+├── Makefile   one-shot helpers: make install / dev / test / e2e / stop / clean
 ├── backend/   NestJS + TypeORM (SQLite default, Postgres via DATABASE_URL) — port 3001
 ├── frontend/  Next.js (App Router) + shadcn/ui + TanStack Query              — port 3000
 ├── e2e/       Playwright end-to-end tests (boots both servers)
@@ -17,29 +18,46 @@ Two independent apps, each with its own `package.json`. No workspace tooling.
 
 ## Quick start
 
-In three terminals:
+### Option A — `make` (single command for both dev servers)
+
+```bash
+make dev      # installs on first run, then runs backend + frontend in parallel
+```
+
+In another terminal:
+
+```bash
+make test     # runs backend Jest + frontend typecheck
+make e2e      # runs Playwright (boots both servers automatically)
+make stop     # kills anything still on 3000/3001
+```
+
+### Option B — manual (three terminals)
 
 ```bash
 # 1) Backend
-cd backend
-npm install
-npm run start:dev
+cd backend && npm install && npm run start:dev
 
 # 2) Frontend
-cd frontend
-npm install
-npm run dev
+cd frontend && npm install && npm run dev
 
 # 3) E2E (boots both servers automatically)
-cd e2e
-npm install
-npx playwright test
+cd e2e && npm install && npx playwright install chromium && npx playwright test
 ```
 
 Open:
 - App: <http://localhost:3000/turnos>
 - API: <http://localhost:3001/api>
 - Swagger: <http://localhost:3001/api/docs>
+
+### Smoke check from a fresh clone
+
+```bash
+git clone <repo> && cd challenge-smartway
+make install              # installs all three workspaces
+cd backend && npm test    # → 12/12 unit tests pass
+cd ../e2e && npx playwright test   # → 13/13 E2E pass
+```
 
 ## Environment variables
 

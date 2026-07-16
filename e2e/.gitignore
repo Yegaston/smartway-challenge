@@ -1,0 +1,15 @@
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright/
+
+# Node
+node_modules/
+*.log
+
+# Editors
+.DS_Store
+.vscode/
+.idea/
